@@ -1,0 +1,18 @@
+body {
+  background: #f5f7fb;
+}
+
+.card img {
+  height: 180px;
+  object-fit: cover;
+}
+
+.recipe-description {
+  min-height: 48px;
+}
+
+#formMessage,
+#commentMessage {
+  min-height: 20px;
+}
+

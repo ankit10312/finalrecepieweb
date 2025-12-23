@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Public Recipe Platform</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="./main.css" />
+</head>
+<body>
+  <div class="container py-4">
+    <header class="mb-4 text-center">
+      <h1 class="fw-bold">Public Recipe Platform</h1>
+      <p class="text-muted">View recipes, submit your own, and explore by category.</p>
+    </header>
+
+    <section class="mb-4 card card-body shadow-sm">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label">Search</label>
+          <input type="text" id="searchInput" class="form-control" placeholder="Search title or description" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Category</label>
+          <select id="categoryFilter" class="form-select">
+            <option value="">All</option>
+            <option>Breakfast</option>
+            <option>Lunch</option>
+            <option>Dinner</option>
+            <option>Snacks</option>
+            <option>Dessert</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Sort</label>
+          <select id="sortFilter" class="form-select">
+            <option value="latest">Latest</option>
+            <option value="popular">Popular</option>
+          </select>
+        </div>
+        <div class="col-md-2 d-grid">
+          <button class="btn btn-primary" id="filterBtn">Apply</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-4 card card-body shadow-sm">
+      <h2 class="h4 mb-3">Add a Recipe</h2>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Title *</label>
+          <input type="text" id="titleInput" class="form-control" required />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Category</label>
+          <input type="text" id="categoryInput" class="form-control" placeholder="Breakfast, Lunch, etc." />
+        </div>
+        <div class="col-12">
+          <label class="form-label">Description</label>
+          <textarea id="descriptionInput" rows="2" class="form-control"></textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Ingredients (comma or newline)</label>
+          <textarea id="ingredientsInput" rows="3" class="form-control" placeholder="onion, tomato, salt"></textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Steps (comma or newline)</label>
+          <textarea id="stepsInput" rows="3" class="form-control" placeholder="Chop onions, Heat oil"></textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Image URL (optional)</label>
+          <input type="url" id="imageInput" class="form-control" placeholder="https://example.com/pic.jpg" />
+        </div>
+        <div class="col-md-6 d-grid align-self-end">
+          <button class="btn btn-success" id="submitBtn">Submit Recipe</button>
+        </div>
+        <div class="col-12">
+          <div id="formMessage" class="small"></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h4 mb-0">Recipes</h2>
+        <span id="countBadge" class="badge bg-secondary"></span>
+      </div>
+      <div id="recipesGrid" class="row g-3"></div>
+      <div id="emptyState" class="text-center text-muted mt-3" style="display:none;">No recipes found.</div>
+    </section>
+  </div>
+
+  <!-- Recipe Template -->
+  <template id="recipeCardTemplate">
+    <div class="col-md-4">
+      <div class="card h-100 shadow-sm">
+        <img class="card-img-top recipe-image" alt="Recipe image" loading="lazy" />
+        <div class="card-body d-flex flex-column">
+          <h5 class="card-title recipe-title"></h5>
+          <p class="card-text recipe-description"></p>
+          <span class="badge bg-info text-dark recipe-category mb-2"></span>
+          <p class="small text-muted mb-2 recipe-meta"></p>
+          <div class="mb-2">
+            <strong>Ingredients:</strong>
+            <ul class="small mt-1 recipe-ingredients"></ul>
+          </div>
+          <div class="mb-2">
+            <strong>Steps:</strong>
+            <ol class="small mt-1 recipe-steps"></ol>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-auto">
+            <button class="btn btn-sm btn-outline-primary like-btn">👍 Like (<span class="like-count"></span>)</button>
+            <button class="btn btn-sm btn-outline-secondary comment-btn">💬 Comment</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- Comment Modal -->
+  <div class="modal fade" id="commentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Add Comment</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input type="text" id="commentName" class="form-control" placeholder="Anonymous" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Comment</label>
+            <textarea id="commentText" class="form-control" rows="3"></textarea>
+          </div>
+          <div id="commentMessage" class="small"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="button" id="submitCommentBtn" class="btn btn-primary">Submit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="./main.js"></script>
+</body>
+</html>
+
